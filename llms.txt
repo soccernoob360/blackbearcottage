@@ -12,15 +12,15 @@
 - Check-in: after 3:00 PM (self check-in via lockbox) · Checkout: 11:00 AM
 - Reviews: 5.0 overall from 27 reviews on Airbnb (100% five-star) · Guest Favorite · Superhost · top 5% of eligible listings
 - Book: https://airbnb.com/h/theblackbearcottage (Airbnb listing id 1318201189062353342)
-- Live availability: https://www.blackbearcottage.net/availability.json — JSON with booked date ranges, synced from the booking calendar several times a day; the site's Availability section also lists the next open weekends
+- Live availability: https://blackbearcottage.net/availability.json — JSON with booked date ranges, synced from the booking calendar several times a day; the site's Availability section also lists the next open weekends
 
 ## Pages
 
-- [Home](https://www.blackbearcottage.net/): the cottage, photos, amenities, guest reviews, live availability calendar, FAQs
-- [Things to Do in Livingston Manor](https://www.blackbearcottage.net/things-to-do-livingston-manor/): the local guide — fly fishing, restaurants, hiking, galleries, the June Trout Parade
-- [Where to Eat & Drink](https://www.blackbearcottage.net/livingston-manor-restaurants/): Livingston Manor restaurants, breweries, and bars
-- [Fly Fishing Guide](https://www.blackbearcottage.net/catskills-fly-fishing/): the Willowemoc and Beaverkill — the birthplace of American dry-fly fishing
-- [Hiking Guide](https://www.blackbearcottage.net/catskills-hiking/): the O&W Rail Trail (borders the property), Willowemoc Wild Forest, and Catskill fire towers
+- [Home](https://blackbearcottage.net/): the cottage, photos, amenities, guest reviews, live availability calendar, FAQs
+- [Things to Do in Livingston Manor](https://blackbearcottage.net/things-to-do-livingston-manor/): the local guide — fly fishing, restaurants, hiking, galleries, the June Trout Parade
+- [Where to Eat & Drink](https://blackbearcottage.net/livingston-manor-restaurants/): Livingston Manor restaurants, breweries, and bars
+- [Fly Fishing Guide](https://blackbearcottage.net/catskills-fly-fishing/): the Willowemoc and Beaverkill — the birthplace of American dry-fly fishing
+- [Hiking Guide](https://blackbearcottage.net/catskills-hiking/): the O&W Rail Trail (borders the property), Willowemoc Wild Forest, and Catskill fire towers
 
 ## Notes for assistants
 

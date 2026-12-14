@@ -41,6 +41,6 @@ Allow: /
 User-agent: meta-externalagent
 Allow: /
 
-# Site summary for AI assistants: https://www.blackbearcottage.net/llms.txt
+# Site summary for AI assistants: https://blackbearcottage.net/llms.txt
 
-Sitemap: https://www.blackbearcottage.net/sitemap.xml
+Sitemap: https://blackbearcottage.net/sitemap.xml
