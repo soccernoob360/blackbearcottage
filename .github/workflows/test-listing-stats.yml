@@ -1,0 +1,10 @@
+name: Test listing stats (temporary)
+on:
+  push:
+    branches: [listing-stats-sync]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/fetch_listing_stats.py --dry-run
