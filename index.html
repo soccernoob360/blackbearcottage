@@ -219,11 +219,18 @@
   }
   .hero-inner { position: relative; width: 100%; padding: 0 0 72px; }
   .rating-pill {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: .78rem; letter-spacing: .1em; text-transform: uppercase;
-    color: var(--amber-soft); border: 1px solid rgba(217,164,91,.45);
-    border-radius: 100px; padding: 7px 16px; margin-bottom: 26px;
-    background: rgba(20,18,15,.35); backdrop-filter: blur(4px);
+    display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 10px;
+    font-size: 1.05rem; font-weight: 600; letter-spacing: .02em; line-height: 1.3;
+    color: #fff; border: 1px solid rgba(217,164,91,.75);
+    border-radius: 100px; padding: 11px 22px; margin-bottom: 26px;
+    background: rgba(20,18,15,.55); backdrop-filter: blur(6px);
+    box-shadow: 0 4px 18px rgba(0,0,0,.25);
+  }
+  .rating-pill .rp-star { color: var(--amber-soft); }
+  .rating-pill .rp-sep { color: var(--amber-soft); opacity: .7; }
+  .rating-pill .rp-top { color: var(--amber-soft); }
+  @media (max-width: 600px) {
+    .rating-pill { font-size: .9rem; padding: 9px 16px; border-radius: 18px; gap: 2px 8px; }
   }
   h1 {
     font-family: var(--serif); font-weight: 300;
@@ -500,7 +507,7 @@
 <header class="hero" id="top">
   <div class="hero-bg"></div>
   <div class="wrap hero-inner">
-    <span class="rating-pill">★ <!--stat:rating-->5.0<!--/stat--> · Guest Favorite · Top <!--stat:top-->5<!--/stat-->% of Homes on Airbnb</span>
+    <span class="rating-pill"><span><span class="rp-star">★</span> <!--stat:rating-->5.0<!--/stat--></span><span class="rp-sep">·</span><span><!--stat:reviews-->27<!--/stat--> reviews</span><span class="rp-sep">·</span><span class="rp-top">Top <!--stat:top-->5<!--/stat-->% of homes on Airbnb</span></span>
     <h1>Three wooded acres. A hot tub under the stars. <em>Two hours from the city.</em></h1>
     <p class="hero-sub">A thoughtfully renovated 1902 cottage — with a tiny house out back — at the edge of Catskill Park in Livingston Manor, New York. Sleeps 8. From $470 a night.</p>
     <div class="hero-ctas">
