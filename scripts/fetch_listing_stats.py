@@ -13,12 +13,14 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 
 LISTING_ID = os.environ.get("AIRBNB_LISTING_ID", "1318201189062353342").strip()
 LISTING_URL = f"https://www.airbnb.com/rooms/{LISTING_ID}"
 STATS_FILE = "listing-stats.json"
 DRY_RUN = "--dry-run" in sys.argv
+KEYS = ("rating", "review_count", "top_percent", "all_five_star")
 
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
@@ -58,27 +60,26 @@ def first(patterns, text, cast):
 
 def extract(page):
     rating = first([
+        r'"overallRatingStats"\s*:\s*\{[^}]*"ratingAverage"\s*:\s*(\d(?:\.\d+)?)',
         r"Rated (\d(?:\.\d+)?) out of 5 (?:stars\. )?from \d+ reviews",
-        r"Rated (\d(?:\.\d+)?) out of 5",
-        r'"guestSatisfactionOverall"\s*:\s*(\d(?:\.\d+)?)',
     ], page, float)
     reviews = first([
+        r'"overallRatingStats"\s*:\s*\{[^}]*"ratingCount"\s*:\s*"?(\d+)',
         r"out of 5 (?:stars\. )?from (\d+) reviews",
         r"Show all (\d+) reviews",
-        r'"visibleReviewCount"\s*:\s*"?(\d+)',
-        r'"reviewCount"\s*:\s*"?(\d+)',
     ], page, int)
     top = first([
         r"in the top (\d{1,2})% of eligible listings",
         r"Top (\d{1,2})% of homes",
     ], page, int)
-    all_five_star = bool(re.search(r"5 stars?, 100% of reviews", page, re.I))
+    five_star_pct = first([r"5 stars?, (\d{1,3})% of reviews"], page, int)
     out = {}
     if rating is not None and 1 <= rating <= 5:
         out["rating"] = f"{rating:.1f}"
     if reviews is not None and reviews > 0:
         out["review_count"] = reviews
-        out["all_five_star"] = all_five_star
+    if five_star_pct is not None:
+        out["all_five_star"] = five_star_pct == 100
     if top is not None and 1 <= top <= 50:
         out["top_percent"] = top
     return out
@@ -127,23 +128,28 @@ def apply_to_llms(path, stats):
 def main():
     old = load_old()
     stats = dict(old)
-    try:
-        found = extract(fetch_page())
-    except Exception as e:  # network error, block page, etc.
-        print(f"Could not read the Airbnb listing ({e}); keeping the last known values.")
-        found = {}
+    # Airbnb serves slightly different page variants from one request to the next,
+    # so try a few times and combine what each one shows.
+    found = {}
+    for attempt in range(3):
+        try:
+            found = {**extract(fetch_page()), **found}
+        except Exception as e:  # network error, block page, etc.
+            print(f"Could not read the Airbnb listing ({e}).")
+        if all(k in found for k in KEYS):
+            break
+        time.sleep(5)
     print(f"Found on Airbnb: {found or 'nothing'}")
-    for key in ("rating", "top_percent"):
+    for key in KEYS:
         if key in found:
             stats[key] = found[key]
-    if "review_count" in found:
-        stats["review_count"] = found["review_count"]
-        stats["all_five_star"] = found["all_five_star"]
+        else:
+            print(f"{key} not found on the page; keeping {old.get(key)!r}.")
     missing = [k for k in ("rating", "review_count", "top_percent") if k not in stats]
     if missing:
         print(f"No value yet for {missing}; leaving the site as it is.")
         return
-    changed = any(stats.get(k) != old.get(k) for k in ("rating", "review_count", "top_percent", "all_five_star"))
+    changed = any(stats.get(k) != old.get(k) for k in KEYS)
     if changed:
         stats["updated"] = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     stats["source"] = LISTING_URL

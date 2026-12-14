@@ -5,19 +5,9 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        try: [1, 2, 3]
     steps:
       - uses: actions/checkout@v4
       - run: python3 scripts/fetch_listing_stats.py --dry-run
-      - name: Debug page contents
-        run: |
-          python3 - <<'PY'
-          import sys, re
-          sys.path.insert(0, "scripts")
-          import fetch_listing_stats as f
-          p = f.fetch_page()
-          print("LEN", len(p))
-          for kw in ["Rated ", "reviewCount", "ReviewCount", "guestSatisfaction", "% of", "op 5", "top 1", "avorite", "overallRating", "starRating"]:
-              for m in list(re.finditer(re.escape(kw), p))[:4]:
-                  s = p[max(0, m.start()-120):m.end()+120].replace("\n", " ")
-                  print("KW", kw, "::", s)
-          PY
