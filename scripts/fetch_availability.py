@@ -1,10 +1,18 @@
-"""Fetch the booking-calendar iCal feed (Lodgify or Airbnb) and write availability.json."""
+"""Fetch the booking-calendar iCal feed (Lodgify or Airbnb) and write availability.json.
+
+The file is rewritten only when the booked dates change, or once it is a week old. Every
+rewrite is committed and publishes the site, and each publish uses Netlify credits.
+"""
 import datetime
 import json
 import os
 import re
 import sys
 import urllib.request
+
+OUT_FILE = "availability.json"
+STAMP = "%Y-%m-%d %H:%M UTC"
+MAX_AGE_DAYS = 7
 
 url = os.environ.get("AIRBNB_ICAL_URL", "").strip()
 if not url:
@@ -40,10 +48,21 @@ for start, end in busy:
     else:
         merged.append([start, end])
 
+now = datetime.datetime.now(datetime.timezone.utc)
+try:
+    with open(OUT_FILE) as f:
+        old = json.load(f)
+    written = datetime.datetime.strptime(old["updated"], STAMP).replace(tzinfo=datetime.timezone.utc)
+    if old["busy"] == merged and now - written < datetime.timedelta(days=MAX_AGE_DAYS):
+        print(f"No change in the {len(merged)} busy ranges; {OUT_FILE} left as it is.")
+        sys.exit(0)
+except (OSError, ValueError, KeyError, TypeError):
+    pass  # missing or unreadable file: write a fresh one
+
 out = {
-    "updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+    "updated": now.strftime(STAMP),
     "busy": merged,
 }
-with open("availability.json", "w") as f:
+with open(OUT_FILE, "w") as f:
     json.dump(out, f, indent=1)
-print(f"Wrote availability.json with {len(merged)} busy ranges.")
+print(f"Wrote {OUT_FILE} with {len(merged)} busy ranges.")
